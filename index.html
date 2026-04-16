@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>হোয়াটসঅ্যাপ লিংক অ্যাপ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+        
+        .dropdown {
+            max-height: 320px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        
+        .country-item {
+            transition: all 0.2s ease;
+        }
+        
+        .country-item:hover {
+            background-color: #1f2937;
+        }
+        
+        .country-item:active {
+            background-color: #166534;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex flex-col items-center justify-center p-4 pb-8">
+
+    <div class="w-full max-w-[420px] flex items-center justify-between mb-6 px-2">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-[#25D366] rounded-2xl flex items-center justify-center text-3xl">💬</div>
+            <div>
+                <h1 class="text-3xl font-semibold tracking-tight">হোয়াটসঅ্যাপ লিংক</h1>
+                <p class="text-green-400 text-sm">যেকোনো দেশ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container w-full bg-zinc-900 rounded-3xl overflow-hidden border border-white/10">
+
+        <!-- দেশ সিলেক্টর (ড্রপডাউন) -->
+        <div class="px-6 pt-6">
+            <div onclick="toggleDropdown()" 
+                 id="selected-display"
+                 class="flex items-center justify-between bg-zinc-800 hover:bg-zinc-700 px-6 py-5 rounded-3xl cursor-pointer border border-white/10">
+                <div class="flex items-center gap-4">
+                    <span id="selected-flag" class="text-4xl">🇧🇩</span>
+                    <div>
+                        <div id="selected-name" class="font-semibold text-lg">বাংলাদেশ</div>
+                        <div id="selected-code" class="text-green-400 font-medium">+880</div>
+                    </div>
+                </div>
+                <div id="arrow" class="text-2xl text-zinc-400">▼</div>
+            </div>
+
+            <!-- ড্রপডাউন লিস্ট (শুরুতে লুকানো) -->
+            <div id="country-dropdown" class="hidden mt-2 bg-zinc-800 rounded-3xl border border-white/10 dropdown shadow-2xl">
+                <div class="p-3 max-h-[320px] overflow-y-auto" id="country-list">
+                    <!-- জাভাস্ক্রিপ্ট দিয়ে পূর্ণ হবে -->
+                </div>
+            </div>
+        </div>
+
+        <!-- নম্বর ইনপুট -->
+        <div class="px-6 pt-8 pb-8">
+            <label class="block text-zinc-400 text-sm mb-3 px-1">নম্বরের বাকি অংশ লিখুন</label>
+            
+            <input 
+                id="phone-input"
+                type="tel"
+                placeholder="1712345678"
+                class="w-full bg-zinc-800 text-white placeholder-zinc-500 text-3xl font-medium px-7 py-7 rounded-3xl border border-white/10 focus:border-green-400 outline-none text-center tracking-widest"
+                onkeypress="if(event.key === 'Enter') openWhatsApp()"
+            >
+            
+            <p class="text-xs text-zinc-500 mt-5 text-center leading-relaxed">
+                উদাহরণ:<br>
+                বাংলাদেশ → ১৭১২৩৪৫৬৭৮<br>
+                ভারত → ৯৮৭৬৫৪৩২১০
+            </p>
+        </div>
+
+        <!-- হোয়াটসঅ্যাপ বাটন -->
+        <div class="px-6 pb-8">
+            <button onclick="openWhatsApp()" 
+                    class="w-full bg-[#25D366] hover:bg-[#22c55e] active:bg-[#20b557] text-black font-bold text-2xl py-7 rounded-3xl flex items-center justify-center gap-3 shadow-inner">
+                <span class="text-4xl">💬</span>
+                হোয়াটসঅ্যাপে খুলুন
+            </button>
+        </div>
+
+        <div class="bg-black/40 px-6 py-5 text-center text-xs text-zinc-400 border-t border-white/10">
+            দেশের উপর চাপ দিলে তালিকা খুলবে/বন্ধ হবে
+        </div>
+    </div>
+
+    <script>
+        // বেশি ব্যবহৃত দেশের তালিকা (আরও যোগ করা যায়)
+        const countries = [
+            { code: "+880", name: "বাংলাদেশ", flag: "🇧🇩" },
+            { code: "+91",  name: "ভারত", flag: "🇮🇳" },
+            { code: "+92",  name: "পাকিস্তান", flag: "🇵🇰" },
+            { code: "+966", name: "সৌদি আরব", flag: "🇸🇦" },
+            { code: "+971", name: "সংযুক্ত আরব আমিরাত", flag: "🇦🇪" },
+            { code: "+974", name: "কাতার", flag: "🇶🇦" },
+            { code: "+965", name: "কুয়েত", flag: "🇰🇼" },
+            { code: "+968", name: "ওমান", flag: "🇴🇲" },
+            { code: "+1",   name: "যুক্তরাষ্ট্র / কানাডা", flag: "🇺🇸" },
+            { code: "+44",  name: "যুক্তরাজ্য", flag: "🇬🇧" },
+            { code: "+61",  name: "অস্ট্রেলিয়া", flag: "🇦🇺" },
+            { code: "+81",  name: "জাপান", flag: "🇯🇵" },
+            { code: "+86",  name: "চীন", flag: "🇨🇳" },
+            { code: "+7",   name: "রাশিয়া / কাজাখস্তান", flag: "🇷🇺" },
+            { code: "+33",  name: "ফ্রান্স", flag: "🇫🇷" },
+            { code: "+49",  name: "জার্মানি", flag: "🇩🇪" },
+            { code: "+39",  name: "ইতালি", flag: "🇮🇹" },
+            { code: "+34",  name: "স্পেন", flag: "🇪🇸" },
+            { code: "+55",  name: "ব্রাজিল", flag: "🇧🇷" }
+        ]
+
+        let selectedCountry = countries[0]
+        let isDropdownOpen = false
+
+        function renderCountryList() {
+            const listContainer = document.getElementById('country-list')
+            listContainer.innerHTML = ''
+
+            countries.forEach(country => {
+                const isSelected = country.code === selectedCountry.code
+                
+                const div = document.createElement('div')
+                div.className = `country-item flex items-center gap-4 px-5 py-4 rounded-2xl mx-1 my-1 cursor-pointer ${isSelected ? 'bg-green-900/30 border border-green-400' : ''}`
+                div.innerHTML = `
+                    <span class="text-4xl">${country.flag}</span>
+                    <div class="flex-1">
+                        <div class="font-medium">${country.name}</div>
+                        <div class="text-green-400 text-sm">${country.code}</div>
+                    </div>
+                `
+                div.onclick = () => {
+                    selectedCountry = country
+                    updateSelectedDisplay()
+                    toggleDropdown()  // সিলেক্ট করার পর অটো হাইড
+                }
+                listContainer.appendChild(div)
+            })
+        }
+
+        function updateSelectedDisplay() {
+            document.getElementById('selected-flag').textContent = selectedCountry.flag
+            document.getElementById('selected-name').textContent = selectedCountry.name
+            document.getElementById('selected-code').textContent = selectedCountry.code
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('country-dropdown')
+            const arrow = document.getElementById('arrow')
+            
+            isDropdownOpen = !isDropdownOpen
+            
+            if (isDropdownOpen) {
+                dropdown.classList.remove('hidden')
+                arrow.style.transform = 'rotate(180deg)'
+            } else {
+                dropdown.classList.add('hidden')
+                arrow.style.transform = 'rotate(0deg)'
+            }
+        }
+
+        // হোয়াটসঅ্যাপ খোলার ফাংশন
+        window.openWhatsApp = function() {
+            const input = document.getElementById('phone-input').value.trim()
+            
+            if (!input) {
+                alert('⚠️ নম্বর লিখুন!')
+                return
+            }
+
+            // শুধু ডিজিট রাখা
+            let number = input.replace(/\D/g, '')
+            
+            // যদি ইউজার পুরো নম্বর + সহ লিখে ফেলে
+            const countryDigits = selectedCountry.code.replace('+', '')
+            if (number.startsWith(countryDigits)) {
+                number = number.substring(countryDigits.length)
+            }
+
+            const fullNumber = countryDigits + number
+            const waUrl = `https://wa.me/${fullNumber}`
+            
+            window.open(waUrl, '_blank')
+        }
+
+        // পেজ লোড হলে
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCountryList()
+            updateSelectedDisplay()
+            
+            // ড্রপডাউনের বাইরে ক্লিক করলে বন্ধ হবে
+            document.addEventListener('click', function(e) {
+                const display = document.getElementById('selected-display')
+                const dropdown = document.getElementById('country-dropdown')
+                
+                if (!display.contains(e.target) && !dropdown.contains(e.target)) {
+                    if (isDropdownOpen) {
+                        toggleDropdown()
+                    }
+                }
+            })
+            
+            // ইনপুট ফোকাস
+            setTimeout(() => {
+                document.getElementById('phone-input').focus()
+            }, 600)
+        })
+    </script>
+</body>
+</html>
